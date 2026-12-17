@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>Douyin Chat fixture</title>
+  </head>
+  <body>
+    <div class="LeftPanelHeadersearch">
+      <input class="semi-input" type="text" placeholder="搜索">
+    </div>
+    <div id="results">
+      <div class="SearchPanelitem" data-remark="固定备注A">
+        <div class="item-header-name-fixture">固定备注A</div>
+        <div class="SearchPanelitemchat_btn">聊天</div>
+      </div>
+      <div class="SearchPanelitem" data-remark="相似备注A">
+        <div class="item-header-name-fixture">相似备注A</div>
+        <div class="SearchPanelitemchat_btn">聊天</div>
+      </div>
+    </div>
+    <div class="RightPanelHeader"><div class="title">未选择</div></div>
+    <select id="send-mode">
+      <option value="outgoing">outgoing</option>
+      <option value="live-outgoing">live-outgoing</option>
+      <option value="clear-only">clear-only</option>
+      <option value="incoming">incoming</option>
+      <option value="hidden-outgoing">hidden-outgoing</option>
+      <option value="mismatched-outgoing">mismatched-outgoing</option>
+    </select>
+    <div id="thread"></div>
+    <div data-slate-editor="true" contenteditable="true"></div>
+    <script>
+      const search = document.querySelector('input[placeholder="搜索"]');
+      const editor = document.querySelector('[data-slate-editor]');
+      const title = document.querySelector('.RightPanelHeader .title');
+      const mode = document.querySelector('#send-mode');
+      const thread = document.querySelector('#thread');
+      const results = [...document.querySelectorAll('.SearchPanelitem')];
+      const refreshResults = () => {
+        results.forEach((result) => {
+          result.hidden = result.dataset.remark !== search.value;
+        });
+      };
+      search.addEventListener('input', refreshResults);
+      refreshResults();
+      document.querySelectorAll('.SearchPanelitemchat_btn').forEach((button) => {
+        button.addEventListener('click', () => {
+          title.textContent = button.closest('.SearchPanelitem').dataset.remark;
+        });
+      });
+      editor.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' || event.shiftKey) return;
+        event.preventDefault();
+        const text = editor.textContent;
+        editor.textContent = '';
+        if (mode.value === 'clear-only') return;
+        const bubble = document.createElement('div');
+        bubble.className = 'message';
+        if (mode.value === 'live-outgoing') {
+          bubble.className = 'MessageItemTextcontainer MessageItemTextisFromMe';
+        }
+        bubble.textContent = mode.value === 'mismatched-outgoing' ? `${text}-other` : text;
+        if (mode.value === 'outgoing' || mode.value === 'live-outgoing' || mode.value === 'hidden-outgoing' || mode.value === 'mismatched-outgoing') {
+          bubble.dataset.outgoing = 'true';
+        }
+        if (mode.value === 'hidden-outgoing') bubble.hidden = true;
+        thread.append(bubble);
+      });
+    </script>
+  </body>
+</html>

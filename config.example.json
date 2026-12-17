@@ -1,0 +1,15 @@
+{
+  "send_time": "20:30",
+  "dry_run": true,
+  "always_send": false,
+  "allow_uncertain_retry": false,
+  "ai_daily_messages": false,
+  "headless": false,
+  "wait_between_friends": 5,
+  "retry_count": 2,
+  "retry_interval": 30,
+  "schedule_grace_minutes": 10,
+  "friends": [
+    {"remark": "请改为好友的唯一备注", "enabled": true}
+  ]
+}
